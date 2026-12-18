@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jaloliddin Manguberdi</title>
+<style>
+:root{--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#f5f5f7;overflow:hidden;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;background:#000}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s var(--ease)}
+.scene.on{opacity:1;visibility:visible}
+.bg{position:absolute;inset:-6%;background-size:cover;background-position:center;transform:scale(1.05);filter:saturate(1.1) contrast(1.05)}
+.scene.on .bg{animation:kb var(--dur) linear forwards}
+@keyframes kb{from{transform:scale(1.05) translate3d(0,0,0)}to{transform:scale(1.22) translate3d(var(--tx,-2%),var(--ty,-1%),0)}}
+.shade{position:absolute;inset:0;background:
+ linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 38%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.92) 100%)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}
+.copy{position:absolute;left:6vw;right:6vw;bottom:9vh}
+.eyebrow{font-size:clamp(14px,1.7vw,24px);font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:#ff9f0a;
+ opacity:0;transform:translateY(20px);filter:blur(8px)}
+.scene.on .eyebrow{animation:rise 1.1s var(--ease) .3s forwards}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.02;font-size:clamp(38px,8.2vw,132px);margin-top:1.2vh;max-width:18ch}
+h2{font-size:clamp(34px,6.6vw,104px);max-width:20ch}
+.w{display:inline-block;opacity:0;transform:translateY(.5em) scale(.96);filter:blur(14px);margin-right:.22em}
+.scene.on .w{animation:rise 1.2s var(--ease) forwards;animation-delay:calc(.5s + var(--i)*.14s)}
+@keyframes rise{to{opacity:1;transform:none;filter:blur(0)}}
+.grad{background:linear-gradient(90deg,#ff9f0a,#ff375f 55%,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:2.2vh;font-size:clamp(16px,2vw,30px);font-weight:500;color:#a1a1a6;max-width:34ch;opacity:0;transform:translateY(16px)}
+.scene.on .sub{animation:rise 1.2s var(--ease) 2.2s forwards}
+/* intro */
+#intro{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:#000;transition:opacity 1s var(--ease)}
+#intro.hide{opacity:0;pointer-events:none}
+#intro .t{font-size:clamp(34px,7vw,110px);font-weight:800;letter-spacing:-.04em;text-align:center;line-height:1}
+#intro .s{color:#86868b;font-size:clamp(14px,1.6vw,22px);letter-spacing:.2em;text-transform:uppercase}
+#play{appearance:none;border:0;cursor:pointer;background:#f5f5f7;color:#000;font:600 clamp(16px,1.6vw,22px) inherit;font-family:inherit;
+ padding:.9em 2.2em;border-radius:999px;transition:transform .4s var(--ease),background .3s}
+#play:hover{transform:scale(1.06);background:#fff}
+/* progress */
+#bar{position:fixed;left:6vw;right:6vw;top:3.2vh;z-index:5;display:flex;gap:6px}
+#bar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+#bar i b{display:block;height:100%;width:0;background:#f5f5f7}
+/* final */
+.final .copy{bottom:50%;transform:translateY(50%);text-align:center;left:0;right:0}
+.final h1{max-width:none;margin-inline:auto}
+.final .eyebrow{color:#f5f5f7}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.scene.shake.on{animation:shake .6s 6.6s}
+@keyframes shake{10%,50%,90%{transform:translate(-8px,4px)}30%,70%{transform:translate(8px,-4px)}}
+#replay{position:fixed;right:4vw;bottom:4vh;z-index:6;opacity:0;pointer-events:none;color:#f5f5f7;background:rgba(255,255,255,.14);
+ backdrop-filter:blur(20px);border:0;border-radius:999px;padding:.7em 1.4em;font:600 15px inherit;font-family:inherit;cursor:pointer;transition:opacity 1s}
+#replay.show{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"></div>
+<div id="intro">
+  <div class="s">Tarixiy hujjatli film</div>
+  <div class="t">Jaloliddin<br><span class="grad">Manguberdi</span></div>
+  <button id="play">▶ Boshlash</button>
+</div>
+<button id="replay">↻ Qayta ko'rish</button>
+
+<script>
+const scenes=[
+ {img:'i1.webp',snd:'a1.mp3',dur:6.24,eye:'Xorazm sarkardasi',h:'Jaloliddin <span class=grad>Manguberdi.</span>',sub:'Chingizxon qo\u2018shinini jang maydonida mag\u2018lub etgan sarkarda.',tx:'-2%',ty:'-1%'},
+ {img:'i2.webp',snd:'a2.mp3',dur:10.08,eye:'1199 \u00b7 Urganch',h:'Taqdir unga toj emas. <span class=grad>Qilich tutqazdi.</span>',sub:'Xorazmshoh Muhammadning o\u2018g\u2018li dunyoga keldi.',tx:'2%',ty:'-1%'},
+ {img:'i3.webp',snd:'a3.mp3',dur:9.52,eye:'1220 \u00b7 Mo\u2018g\u2018ul to\u2018foni',h:'Shaharlar yondi. <span class=grad>U taslim bo\u2018lmadi.</span>',sub:'Xorazm vayron bo\u2018ldi \u2014 ammo Jaloliddin tiz cho\u2018kmadi.',tx:'-2%',ty:'-2%'},
+ {img:'i4.webp',snd:'a4.mp3',dur:9.28,eye:'1221 \u00b7 Parvon',h:'Qo\u2018shin <span class=grad>yakson bo\u2018ldi.</span>',sub:'Mo\u2018g\u2018ullar birinchi marta shunday zarba yedi.',tx:'2%',ty:'0%'},
+ {img:'i5.webp',snd:'a5.mp3',dur:9.36,eye:'1221 \u00b7 Hind daryosi',h:'Orqada jar. Oldinda o\u2018lim. <span class=grad>Va u sakradi.</span>',sub:'',tx:'-1%',ty:'-3%',shake:1,flash:6.7},
+ {img:'i1.webp',snd:'a6.mp3',dur:9.52,eye:'1199 \u2014 1231',h:'Mag\u2018lub bo\u2018lmagan <span class=grad>ruh.</span>',sub:'Uning nomi asrlar osha yashaydi.',final:1,tx:'0%',ty:'-2%'}
+];
+const stage=document.getElementById('stage'),bar=document.getElementById('bar');
+const words=h=>h.replace(/(<span class=grad>)([^<]+)(<\/span>)|([^<\s]+)/g,(m,a,b,c,d)=>{
+  if(d)return '';return ''});
+function wrap(html){ // split into animated words, keep gradient span
+  let i=0;const out=[];
+  html.split(/(<span class=grad>[^<]+<\/span>)/).forEach(p=>{
+    const g=p.startsWith('<span');const t=g?p.replace(/<[^>]+>/g,''):p;
+    t.trim().split(/\s+/).filter(Boolean).forEach(w=>out.push(`<span class="w${g?' grad':''}" style="--i:${i++}">${w}</span>`));
+  });return out.join('');
+}
+scenes.forEach((s,n)=>{
+  const el=document.createElement('section');el.className='scene'+(s.final?' final':'')+(s.shake?' shake':'');
+  el.style.setProperty('--dur',s.dur+1.5+'s');
+  el.innerHTML=`<div class="bg" style="background-image:url(${s.img});--tx:${s.tx};--ty:${s.ty}"></div><div class="shade"></div><div class="vig"></div>
+  <div class="copy"><div class="eyebrow">${s.eye}</div>${n===0||s.final?'<h1>':'<h2>'}${wrap(s.h)}${n===0||s.final?'</h1>':'</h2>'}${s.sub?`<p class="sub">${s.sub}</p>`:''}</div><div class="flash"></div>`;
+  stage.appendChild(el);s.el=el;s.audio=new Audio(s.snd);s.audio.preload='auto';
+  const b=document.createElement('i');b.innerHTML='<b></b>';bar.appendChild(b);s.pb=b.firstChild;
+});
+let cur=-1,raf;
+function show(n){
+  cur=n;scenes.forEach((s,i)=>{s.el.classList.toggle('on',i===n);if(i!==n)s.pb.style.width=i<n?'100%':'0'});
+  const s=scenes[n];s.audio.currentTime=0;s.audio.play().catch(()=>{});
+  if(s.flash){setTimeout(()=>{const f=s.el.querySelector('.flash');f.animate([{opacity:.9},{opacity:0}],{duration:900,easing:'ease-out'})},s.flash*1000)}
+  s.audio.onended=()=>setTimeout(()=>n+1<scenes.length?show(n+1):end(),450);
+}
+function tick(){const s=scenes[cur];if(s&&s.audio.duration)s.pb.style.width=Math.min(100,s.audio.currentTime/s.audio.duration*100)+'%';raf=requestAnimationFrame(tick)}
+function end(){document.getElementById('replay').classList.add('show')}
+document.getElementById('play').onclick=()=>{document.getElementById('intro').classList.add('hide');setTimeout(()=>{show(0);tick()},700)};
+document.getElementById('replay').onclick=()=>{document.getElementById('replay').classList.remove('show');scenes.forEach(s=>s.el.classList.remove('on'));setTimeout(()=>show(0),300)};
+</script>
+</body>
+</html>
