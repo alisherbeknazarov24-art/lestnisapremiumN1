@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oydagi kosmonavt</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  .stage {
+    position: relative; height: 100vmin; width: 100vmin;
+    margin: 0 auto; top: calc((100vh - 100vmin) / 2); overflow: hidden;
+  }
+  .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Sekin kamera: yaqinlashish + engil siljish + nafas olish */
+  #photo {
+    object-fit: cover;
+    transform-origin: 50% 40%;
+    animation: cam 24s ease-in-out infinite alternate, breathe 4s ease-in-out infinite;
+  }
+  @keyframes cam {
+    from { transform: scale(1.0) translate(0, 0); }
+    to   { transform: scale(1.18) translate(-1.5%, 1.5%); }
+  }
+  @keyframes breathe {
+    0%, 100% { filter: brightness(1) contrast(1.02); }
+    50%      { filter: brightness(1.07) contrast(1.06); }
+  }
+  /* Yerning nafas oluvchi nuri (o'ng yuqori burchak) */
+  .earthglow {
+    position: absolute; right: -4%; top: 6%; width: 32%; height: 32%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(90,160,255,.45), rgba(90,160,255,0) 70%);
+    mix-blend-mode: screen;
+    animation: glow 5s ease-in-out infinite;
+  }
+  @keyframes glow { 0%,100% { opacity: .35; transform: scale(.95);} 50% { opacity: .9; transform: scale(1.08);} }
+  /* Dubulg'adagi yaltirash */
+  .glint {
+    position: absolute; left: 68%; top: 68%; width: 4%; height: 4%;
+    background: radial-gradient(circle, #fff, rgba(255,255,255,0) 70%);
+    mix-blend-mode: screen;
+    animation: glint 3.5s ease-in-out infinite;
+  }
+  @keyframes glint { 0%,70%,100% { opacity: 0; transform: scale(.4);} 80% { opacity: 1; transform: scale(1.6);} }
+  /* Kino effekt: chetlarni qoraytirish */
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%);
+  }
+  .title {
+    position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%);
+    font: 600 clamp(14px, 2.6vmin, 26px)/1.2 system-ui, sans-serif; letter-spacing: .25em;
+    color: #fff; text-transform: uppercase; text-shadow: 0 0 14px rgba(120,180,255,.9);
+    opacity: 0; animation: fadein 3s 1s forwards;
+  }
+  @keyframes fadein { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    #photo, .earthglow, .glint { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <img id="photo" src="men-oyda.jpg" alt="Oydagi kosmonavt">
+  <div class="earthglow"></div>
+  <div class="glint"></div>
+  <canvas id="fx"></canvas>
+  <div class="vignette"></div>
+  <div class="title">Oyda birinchi qadam</div>
+</div>
+<script>
+// Yulduzlar miltillashi + Oy changi zarralari
+const c = document.getElementById('fx');
+const ctx = c.getContext('2d');
+let W, H, stars = [], dust = [];
+
+function resize() {
+  const r = c.getBoundingClientRect();
+  W = c.width = r.width * devicePixelRatio;
+  H = c.height = r.height * devicePixelRatio;
+  // Yulduzlar faqat osmonda (yuqori ~45%)
+  stars = Array.from({ length: 90 }, () => ({
+    x: Math.random() * W, y: Math.random() * H * 0.45,
+    r: (Math.random() * 1.4 + 0.4) * devicePixelRatio,
+    p: Math.random() * Math.PI * 2, s: Math.random() * 2 + 0.6
+  }));
+  dust = Array.from({ length: 45 }, () => newDust(true));
+}
+function newDust(init) {
+  return {
+    x: init ? Math.random() * W : -10,
+    y: H * (0.6 + Math.random() * 0.4),
+    vx: (Math.random() * 0.25 + 0.08) * devicePixelRatio,
+    vy: (Math.random() - 0.5) * 0.06 * devicePixelRatio,
+    r: (Math.random() * 1.6 + 0.5) * devicePixelRatio,
+    a: Math.random() * 0.35 + 0.1
+  };
+}
+function frame(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const a = 0.35 + 0.65 * Math.abs(Math.sin(t / 1000 * s.s + s.p));
+    ctx.fillStyle = `rgba(255,255,255,${a * 0.8})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < dust.length; i++) {
+    const d = dust[i];
+    d.x += d.vx; d.y += d.vy;
+    if (d.x > W + 10) dust[i] = newDust(false);
+    ctx.fillStyle = `rgba(200,200,200,${d.a})`;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
